@@ -9,6 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    // The "How it works" cards load a moment after the page and make it ~1,700px taller, so a browser that
+    // restores the old scroll position on reload lands in the wrong place. Always open at the top instead.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -686,6 +691,16 @@
       const islands = compile(document.getElementById('islands').textContent, 'islands.tsx')
         .replace(/(["'])@\/components\/ui\/([\w-]+)\1/g, (m, q, f) => q + urls[f] + q);
       await import(URL.createObjectURL(new Blob([islands], { type: 'text/javascript' })));
+      // A link like /#faq jumped before the cards made the page taller: keep the target in view while the page
+      // settles (up to 4s), and stop the moment the visitor scrolls themselves.
+      const target = location.hash && document.querySelector(location.hash);
+      if (target) {
+        const ro = new ResizeObserver(() => target.scrollIntoView({ behavior: 'instant' }));
+        const stop = () => { ro.disconnect(); ['wheel', 'touchstart', 'keydown'].forEach((e) => removeEventListener(e, stop)); };
+        ['wheel', 'touchstart', 'keydown'].forEach((e) => addEventListener(e, stop, { passive: true }));
+        ro.observe(document.body);
+        setTimeout(stop, 4000);
+      }
     } catch (err) {
       console.warn('React islands did not load, so the static versions stay on the page.', err);
     }
