@@ -1,0 +1,7 @@
+# Local test screenshots from screenshot.mjs
+temporary screenshots/
+# Brand guidelines image (11 MB, not used by the site)
+brand_assets/ais-brand-guidelines.png
+node_modules/
+.DS_Store
+Thumbs.db

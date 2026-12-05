@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Automation Society — Learn to build AI automations that do the work for you</title>
+  <meta name="description" content="AI Automation Society is a community where you learn to build automations and AI agents, then use them in your business or sell them to clients." />
+  <link rel="icon" type="image/png" href="brand_assets/ais-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ais: {
+              ink: '#07121c',    // Dark Blue
+              navy: '#0d2031',   // Medium Blue
+              teal: '#19506c',   // Teal
+              slate: '#252d33',  // Dark Grey
+              blue: '#37bdf8',   // Blue
+              glow: '#3679ff',   // Glow Blue — the big field colour
+              mist: '#96a2b5',   // Light Grey
+              orange: '#ff9025', // Orange — small highlights only
+              paper: '#eef3fb',  // light section base (white tinted toward glow blue)
+            },
+          },
+          fontFamily: {
+            mono: ['"Roboto Mono"', 'ui-monospace', 'monospace'],
+            sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+      --gutter: clamp(1.25rem, 5vw, 4.5rem);
+      --band: clamp(5rem, 10vw, 8rem);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: #07121c; color: #fff; font-family: Montserrat, system-ui, sans-serif; font-weight: 300; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 86rem; margin-inline: auto; padding-inline: var(--gutter); }
+    .band { padding-block: var(--band); }
+
+    /* ---------- Type ---------- */
+    .t-display { font-family: Montserrat, sans-serif; font-weight: 500; letter-spacing: -0.055em; line-height: 1; font-size: clamp(2.6rem, 5.3vw, 4.9rem); }
+    .t-h2 { font-family: Montserrat, sans-serif; font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; font-size: clamp(2.3rem, 4.8vw, 4.4rem); }
+    .t-h3 { font-family: Montserrat, sans-serif; font-weight: 500; letter-spacing: -0.02em; font-size: 1.15rem; line-height: 1.35; }
+    .chip { font-family: "Roboto Mono", monospace; font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .5rem; padding: .45rem .75rem; border: 1px solid rgba(255,255,255,.14); border-radius: 3px; }
+    .grad-text { background: linear-gradient(90deg, #3679ff 0%, #37bdf8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .muted-line { background: linear-gradient(180deg, #b7c0cd, #7f8a9b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* ---------- Grain ---------- */
+    .grain::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 70; opacity: .06; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- Hero field: black at the top, glow blue rising from the bottom ---------- */
+    .hero-field {
+      background:
+        radial-gradient(70% 55% at 85% 62%, rgba(54,121,255,.95), transparent 70%),
+        radial-gradient(85% 60% at 15% 108%, rgba(55,189,248,.95), transparent 70%),
+        radial-gradient(120% 70% at 50% 120%, #3679ff 0%, rgba(54,121,255,.9) 35%, transparent 75%),
+        linear-gradient(180deg, #03080d 0%, #07121c 35%, #0b2a6e 70%, #3679ff 100%);
+    }
+    /* hand-off from the blue into the light section */
+    .handoff { background: linear-gradient(180deg, #3f86fb 0%, #8fbcf9 40%, #d4e4fa 75%, #eef3fb 100%); }
+
+    /* ---------- Nav: boxed cells ---------- */
+    .nav-cell { border-color: rgba(255,255,255,.1); }
+    .nav-link { color: #aeb8c6; border-radius: 4px; outline: none; transition: opacity .2s ease; }
+    .nav-link:hover { color: #fff; }
+    .nav-link:focus-visible { outline: 2px solid #37bdf8; outline-offset: 4px; }
+    .nav-link:active { opacity: .6; }
+
+    /* ---------- Buttons ---------- */
+    .btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .6rem; font-weight: 400; font-size: .95rem; outline: none; cursor: pointer; position: relative; isolation: isolate; transition: transform .45s var(--ease-spring), opacity .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(.97); }
+    .btn:focus-visible { outline: 2px solid #37bdf8; outline-offset: 4px; }
+    .btn-square { border-radius: 6px; padding: .7rem 1.15rem; font-size: .9rem; }
+    .btn-dark { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.08); }
+    .btn-dark:hover { background: rgba(255,255,255,.14); }
+    .btn-white { background: #fff; color: #07121c; box-shadow: 0 6px 20px -8px rgba(55,189,248,.6); }
+    /* split CTA: label + arrow cell */
+    .btn-split { gap: 0; align-items: stretch; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 12px 32px -12px rgba(54,121,255,.9), 0 2px 6px rgba(7,18,28,.35); }
+    .btn-split .lbl { display: flex; align-items: center; padding: 1rem 1.4rem; background: linear-gradient(90deg, #5fc9fa, #3f8dfc); color: #fff; }
+    .btn-split .arr { display: flex; align-items: center; padding: 0 1.15rem; background: #3679ff; box-shadow: inset 1px 0 0 rgba(255,255,255,.22); color: #fff; }
+    .btn-split:hover .arr svg { transform: translateX(3px); }
+    .btn-split .arr svg { transition: transform .45s var(--ease-spring); }
+    /* brand pill (navy, blue outline, glow) */
+    .btn-brand { border-radius: 999px; padding: 1.05rem 2rem; font-family: "Roboto Mono", monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; background: linear-gradient(180deg, #133454, #0d2031); color: #fff; border: 1.5px solid #37bdf8; }
+    .btn-brand::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; z-index: -1; opacity: .6; box-shadow: 0 0 22px rgba(55,189,248,.55), 0 0 64px rgba(54,121,255,.4); transition: opacity .3s ease; }
+    .btn-brand:hover::before { opacity: 1; }
+    .text-link { display: inline-flex; align-items: center; gap: .5rem; font-weight: 400; border-radius: 4px; outline: none; transition: opacity .2s ease; }
+    .text-link svg { transition: transform .45s var(--ease-spring); }
+    .text-link:hover svg { transform: translateX(4px); }
+    .text-link:focus-visible { outline: 2px solid #3679ff; outline-offset: 4px; }
+    .text-link:active { opacity: .6; }
+
+    /* ---------- Light-section surfaces ---------- */
+    .card-light { background: rgba(255,255,255,.72); border: 1px solid rgba(7,18,28,.07); border-radius: 1rem; box-shadow: 0 1px 0 #fff inset, 0 2px 6px rgba(13,32,49,.04), 0 24px 48px -28px rgba(13,32,49,.25); backdrop-filter: blur(10px); }
+    .card-float { background: #fff; border: 1px solid rgba(7,18,28,.06); border-radius: 1.1rem; box-shadow: 0 2px 6px rgba(13,32,49,.05), 0 30px 60px -20px rgba(54,121,255,.28), 0 50px 100px -40px rgba(13,32,49,.35); }
+    .pill { font-size: .66rem; font-weight: 500; padding: .15rem .5rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .3rem; }
+
+    /* ---------- Dark-section surfaces ---------- */
+    .glass { background: linear-gradient(180deg, rgba(17,40,62,.8), rgba(10,26,41,.85)); border: 1px solid rgba(55,189,248,.2); box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 30px 60px -20px rgba(54,121,255,.3), 0 60px 120px -40px rgba(2,8,15,.95); backdrop-filter: blur(18px); }
+
+    /* Hero visual: one slow float */
+    @keyframes hover-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    .float-plane { animation: hover-y 6s ease-in-out infinite; }
+    @keyframes blip { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+    .blip { animation: blip 1.6s ease-in-out infinite; }
+
+    /* FAQ */
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .faq-icon { transform: rotate(45deg); }
+    .faq-icon { transition: transform .4s var(--ease-spring); }
+    summary { outline: none; transition: opacity .2s ease; }
+    summary:hover .faq-q { color: #fff; }
+    summary:active { opacity: .7; }
+    summary:focus-visible { outline: 2px solid #37bdf8; outline-offset: 4px; border-radius: .5rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="grain overflow-x-hidden">
+
+  <!-- ================= HERO ================= -->
+  <header class="hero-field relative overflow-hidden">
+    <!-- Nav: three boxed cells -->
+    <nav class="relative z-20 border-b nav-cell" aria-label="Main">
+      <div class="mx-auto grid max-w-[100rem] grid-cols-[1fr_auto] items-stretch lg:grid-cols-[1fr_auto_1fr]">
+        <a href="#top" class="nav-link flex items-center gap-3 py-4 pl-[var(--gutter)] pr-6 hover:opacity-90" aria-label="AI Automation Society, home">
+          <img src="brand_assets/ais-logo.png" alt="" width="40" height="40" class="h-10 w-10" />
+          <span class="text-[1.05rem] font-medium tracking-[-0.02em] text-white">AI Automation Society</span>
+        </a>
+        <ul class="nav-cell hidden items-center gap-10 border-x px-12 text-[.95rem] lg:flex">
+          <li><a class="nav-link" href="#included">What you get</a></li>
+          <li><a class="nav-link" href="#inside">Inside the community</a></li>
+          <li><a class="nav-link" href="#how">How it works</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
+        <div class="flex items-center justify-end gap-2 py-3 pl-4 pr-[var(--gutter)]">
+          <a href="https://www.skool.com/login" class="btn btn-square btn-dark hidden sm:inline-flex">Log in</a>
+          <a href="#membership" class="btn btn-square btn-white">Join now</a>
+        </div>
+      </div>
+    </nav>
+
+    <div id="top" class="wrap relative z-10 grid items-start gap-10 pb-16 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,.75fr)] lg:pb-10">
+      <div>
+        <div class="flex flex-wrap gap-2">
+          <span class="chip bg-white/[.06] text-white">Weekly live builds</span>
+          <span class="chip text-ais-mist">Workflows: <span class="blip h-2 w-2 bg-ais-blue shadow-[0_0_8px_#37bdf8]"></span><span class="text-white">Running</span></span>
+        </div>
+        <h1 class="t-display mt-7">
+          <span class="muted-line block">Automations that</span>
+          <span class="block">work while you don't</span>
+        </h1>
+        <p class="mt-7 max-w-[46ch] text-lg text-[#c9d3e0] sm:text-xl">Learn to build AI automations and agents with a community that ships something new every week.</p>
+        <div class="mt-10 flex flex-wrap items-center gap-5">
+          <a href="#membership" class="btn btn-split">
+            <span class="lbl">Join the society</span>
+            <span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+          </a>
+          <a href="#included" class="text-link text-white/85">See what you get <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+
+      <!-- Isometric automation stack (drawn by script) -->
+      <div class="relative -mr-[var(--gutter)] lg:-ml-40 lg:-mt-4">
+        <svg id="iso-hero" class="w-full overflow-visible" viewBox="0 0 900 700" role="img" aria-label="An automation shown as stacked layers: a trigger, an AI agent and an action"></svg>
+      </div>
+    </div>
+
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-[#3f86fb]"></div>
+    <div class="wrap relative z-10 pb-14">
+      <p class="font-mono text-[.7rem] uppercase tracking-[.08em] text-white/70">Build with tools like</p>
+      <ul class="mt-4 flex flex-wrap gap-x-12 gap-y-3 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-[1.9rem]">
+        <li>n8n</li><li>Make</li><li>Claude</li><li>OpenAI</li><li>Airtable</li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= WHAT YOU GET (blue → light) ================= -->
+    <div class="handoff h-40 sm:h-56" aria-hidden="true"></div>
+    <section id="included" class="relative bg-ais-paper text-ais-ink">
+      <div class="wrap pb-6 pt-4">
+        <h2 class="t-h2 max-w-5xl">
+          <span class="block">Built for people who'd rather</span>
+          <span class="grad-text block pb-1">build than watch</span>
+        </h2>
+        <p class="mt-6 max-w-xl text-lg text-ais-slate">Everything in the society ends with something you can run in your business, or sell to a client.</p>
+      </div>
+
+      <div class="mx-auto mt-14 max-w-[100rem] border-y border-ais-ink/[.08]">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4">
+          <article class="border-b border-ais-ink/[.08] px-[var(--gutter)] py-10 sm:border-r lg:border-b-0 lg:px-10">
+            <svg data-iso="stack" class="mx-auto h-48 w-full max-w-[16rem] overflow-visible" viewBox="0 -20 240 230" aria-hidden="true"></svg>
+            <h3 class="t-h3 mt-8">Weekly live builds</h3>
+            <p class="mt-2 max-w-[30ch] text-ais-slate">Watch real workflows get built from scratch, and rewatch any session later.</p>
+          </article>
+          <article class="border-b border-ais-ink/[.08] px-[var(--gutter)] py-10 lg:border-b-0 lg:border-r lg:px-10">
+            <svg data-iso="linked" class="mx-auto h-48 w-full max-w-[16rem] overflow-visible" viewBox="0 -20 240 230" aria-hidden="true"></svg>
+            <h3 class="t-h3 mt-8">Ready-made templates</h3>
+            <p class="mt-2 max-w-[30ch] text-ais-slate">Import a workflow, connect your accounts, and it runs.</p>
+          </article>
+          <article class="border-b border-ais-ink/[.08] px-[var(--gutter)] py-10 sm:border-b-0 sm:border-r lg:px-10">
+            <svg data-iso="grid" class="mx-auto h-48 w-full max-w-[16rem] overflow-visible" viewBox="0 -20 240 230" aria-hidden="true"></svg>
+            <h3 class="t-h3 mt-8">Step-by-step courses</h3>
+            <p class="mt-2 max-w-[30ch] text-ais-slate">From your first automation to AI agents that run every day.</p>
+          </article>
+          <article class="px-[var(--gutter)] py-10 lg:px-10">
+            <svg data-iso="orbit" class="mx-auto h-48 w-full max-w-[16rem] overflow-visible" viewBox="0 -20 240 230" aria-hidden="true"></svg>
+            <h3 class="t-h3 mt-8">Help when you're stuck</h3>
+            <p class="mt-2 max-w-[30ch] text-ais-slate">Answers from members who've already solved the same problem.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INSIDE THE COMMUNITY (light, product proof) ================= -->
+    <section id="inside" class="band bg-ais-paper pt-24 text-ais-ink">
+      <div class="wrap">
+        <h2 class="t-h2 max-w-4xl">
+          <span class="block">You know what to automate.</span>
+          <span class="grad-text block pb-1">We'll show you how.</span>
+        </h2>
+        <p class="mt-6 max-w-xl text-lg text-ais-slate">Bring the task you're tired of doing by hand. Leave with a workflow that does it for you.</p>
+        <a href="#membership" class="text-link mt-6 text-ais-ink">Start building <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+
+        <div class="relative mt-14 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,.9fr)] lg:items-start" aria-label="Example views from a member's workspace">
+          <!-- Heatmap -->
+          <div class="card-light p-5 sm:p-6 lg:mt-16">
+            <div class="flex items-center gap-2 text-sm font-medium"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3679ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Workflow runs this year</div>
+            <div class="mt-4 flex gap-8">
+              <div><p class="text-2xl font-medium tracking-[-0.03em]">14,208</p><p class="text-xs text-ais-slate/70">Runs</p></div>
+              <div><p class="text-2xl font-medium tracking-[-0.03em]">212 h</p><p class="text-xs text-ais-slate/70">Time saved</p></div>
+            </div>
+            <div class="mt-5 grid grid-cols-[auto_1fr] gap-x-3">
+              <div class="flex flex-col justify-between py-0.5 text-[.62rem] text-ais-slate/60"><span>Mon</span><span>Thu</span><span>Sun</span></div>
+              <div id="heatmap" class="grid grid-flow-col grid-rows-7 gap-[3px]" aria-hidden="true"></div>
+            </div>
+            <div class="ml-8 mt-2 flex justify-between text-[.62rem] text-ais-slate/60"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
+          </div>
+
+          <!-- Hours saved: PeakChart (React island, components/ui/peak-chart.tsx) -->
+          <div class="lg:mt-8">
+            <div data-island="peak-chart" class="peak-host mx-auto aspect-[540/696] w-full max-w-[360px] rounded-[10.4%/8%] bg-[#08101a] shadow-[0_30px_60px_-28px_rgba(7,18,28,.55),0_12px_24px_-16px_rgba(54,121,255,.45)]"></div>
+          </div>
+
+          <!-- Digest (floating, overlaps) -->
+          <div class="card-float relative p-5 sm:p-6 lg:-ml-16">
+            <div class="flex items-center justify-between">
+              <p class="font-medium">This week in the society</p>
+              <span class="rounded-md border border-ais-ink/10 px-2 py-0.5 text-[.68rem] text-ais-slate/70">Week 49</span>
+            </div>
+            <p class="mt-4 border-b border-ais-ink/[.06] pb-2 text-xs text-ais-slate/60">Highlights</p>
+            <ul class="divide-y divide-ais-ink/[.06]">
+              <li class="py-4">
+                <div class="flex items-center gap-2"><p class="text-sm font-medium">Live build: lead qualifier agent</p><span class="pill bg-ais-orange/15 text-[#c96500]"><span class="h-1.5 w-1.5 rounded-full bg-ais-orange"></span>Live</span></div>
+                <p class="mt-1 text-xs text-ais-slate/80">Scores new leads and books the best ones into your calendar.</p>
+              </li>
+              <li class="py-4">
+                <div class="flex items-center gap-2"><p class="text-sm font-medium">New template: invoice reminders</p><span class="pill bg-ais-glow/10 text-ais-glow"><span class="h-1.5 w-1.5 rounded-full bg-ais-glow"></span>New</span></div>
+                <p class="mt-1 text-xs text-ais-slate/80">Chases overdue invoices politely, so you don't have to.</p>
+              </li>
+              <li class="py-4">
+                <div class="flex items-center gap-2"><p class="text-sm font-medium">Member question: webhook not firing</p><span class="pill bg-ais-teal/10 text-ais-teal"><span class="h-1.5 w-1.5 rounded-full bg-ais-teal"></span>Solved</span></div>
+                <p class="mt-1 text-xs text-ais-slate/80">Switch from the test URL to the production one and activate the workflow.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="mt-6 text-xs text-ais-slate/60">Example views. Your numbers will be your own.</p>
+      </div>
+    </section>
+
+    <!-- ================= HOW IT WORKS (back to dark) ================= -->
+    <div aria-hidden="true" class="h-40 bg-[linear-gradient(180deg,#eef3fb_0%,#c9dbf8_18%,#3679ff_52%,#0b2a6e_78%,#07121c_100%)]"></div>
+    <!-- No overflow-hidden here: CardDeal pins its panel with position: sticky. -->
+    <section id="how" class="relative bg-ais-ink">
+      <!-- CardDeal (React island, components/ui/card-deal.tsx). The static steps below show until it loads. -->
+      <div data-island="card-deal" class="wrap band">
+        <h2 class="t-h2 max-w-3xl">
+          <span class="block">From your first workflow</span>
+          <span class="block text-white/60">to paying clients</span>
+        </h2>
+        <ol class="mt-14 grid border-y border-white/15 md:grid-cols-3">
+          <li class="border-b border-white/15 py-8 md:border-b-0 md:border-r md:pr-10">
+            <p class="font-mono text-xs text-white/60">Step 1</p>
+            <h3 class="t-h3 mt-3">Join and pick a track</h3>
+            <p class="mt-2 max-w-[32ch] text-white/75">Introduce yourself, choose where to start and import your first templates.</p>
+          </li>
+          <li class="border-b border-white/15 py-8 md:border-b-0 md:border-r md:px-10">
+            <p class="font-mono text-xs text-white/60">Step 2</p>
+            <h3 class="t-h3 mt-3">Build along with us</h3>
+            <p class="mt-2 max-w-[32ch] text-white/75">Follow the live builds and courses, then build your own and get feedback.</p>
+          </li>
+          <li class="py-8 md:pl-10">
+            <p class="font-mono text-xs text-ais-orange">Step 3</p>
+            <h3 class="t-h3 mt-3">Put it to work</h3>
+            <p class="mt-2 max-w-[32ch] text-white/75">Run your automations in your own business, or package them up for clients.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= MEMBERSHIP ================= -->
+    <section class="relative bg-ais-ink">
+      <div id="membership" class="wrap relative band">
+        <div class="glass mx-auto grid max-w-5xl overflow-hidden rounded-[1.5rem] md:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)]">
+          <div class="p-8 sm:p-12">
+            <img src="brand_assets/ais-logo.png" alt="" width="88" height="88" class="-ml-3 h-20 w-20 drop-shadow-[0_0_24px_rgba(54,121,255,.6)]" />
+            <p class="t-h2 mt-3 !text-[clamp(1.8rem,3vw,2.5rem)]">One membership, everything in it</p>
+            <ul class="mt-7 space-y-3 text-[#dbe7f3]">
+              <li class="flex gap-3.5"><svg class="mt-1.5 shrink-0 text-ais-blue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>Weekly live builds and every recording</li>
+              <li class="flex gap-3.5"><svg class="mt-1.5 shrink-0 text-ais-blue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>The full template library</li>
+              <li class="flex gap-3.5"><svg class="mt-1.5 shrink-0 text-ais-blue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>All courses, beginner to advanced</li>
+              <li class="flex gap-3.5"><svg class="mt-1.5 shrink-0 text-ais-blue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>Help and feedback from the community</li>
+              <li class="flex gap-3.5"><svg class="mt-1.5 shrink-0 text-ais-blue" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>Guides to pricing and winning clients</li>
+            </ul>
+          </div>
+          <div class="flex flex-col justify-center border-t border-ais-blue/15 bg-ais-ink/55 p-8 sm:p-12 md:border-l md:border-t-0">
+            <p class="text-ais-mist">Founding member price</p>
+            <p class="mt-2 flex items-baseline gap-3"><span class="text-6xl font-medium tracking-[-0.05em]">£67</span><span class="text-ais-mist">a month</span></p>
+            <p class="mt-4 text-sm text-ais-mist">Keep this price for as long as you stay a member. Cancel anytime.</p>
+            <a href="https://www.skool.com/" data-skool class="btn btn-brand mt-9 w-full">Claim founding price</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section id="faq" class="band border-t border-white/[.06]">
+      <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <div>
+          <h2 class="t-h2">Questions</h2>
+          <p class="mt-5 max-w-sm text-lg text-ais-mist">Can't find your answer? Join and ask in the community.</p>
+        </div>
+        <div class="divide-y divide-white/[.08] border-y border-white/[.08]">
+          <details open>
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-6 text-lg font-normal"><span class="faq-q text-[#e3ebf4]">Do I need to know how to code?</span><span class="faq-icon text-2xl leading-none text-ais-blue" aria-hidden="true">+</span></summary>
+            <p class="max-w-[60ch] pb-6 text-ais-mist">No. Most of what we build uses visual, no-code tools. When code helps, we explain it step by step and give you something to copy.</p>
+          </details>
+          <details>
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-6 text-lg font-normal"><span class="faq-q text-[#e3ebf4]">Which tools will I learn?</span><span class="faq-icon text-2xl leading-none text-ais-blue" aria-hidden="true">+</span></summary>
+            <p class="max-w-[60ch] pb-6 text-ais-mist">The ones builders use day to day: automation platforms such as n8n and Make, the leading AI models, and the apps and databases that connect them.</p>
+          </details>
+          <details>
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-6 text-lg font-normal"><span class="faq-q text-[#e3ebf4]">How much time does it take each week?</span><span class="faq-icon text-2xl leading-none text-ais-blue" aria-hidden="true">+</span></summary>
+            <p class="max-w-[60ch] pb-6 text-ais-mist">A couple of hours is enough to make progress. Everything is recorded, so you can learn when it suits you.</p>
+          </details>
+          <details>
+            <summary class="flex cursor-pointer items-center justify-between gap-6 py-6 text-lg font-normal"><span class="faq-q text-[#e3ebf4]">Can I cancel?</span><span class="faq-icon text-2xl leading-none text-ais-blue" aria-hidden="true">+</span></summary>
+            <p class="max-w-[60ch] pb-6 text-ais-mist">Yes, anytime, from your account settings. There's no contract.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/[.06]">
+    <div class="wrap flex flex-col items-center gap-6 py-10 sm:flex-row sm:justify-between">
+      <a href="#top" class="nav-link flex items-center gap-3" aria-label="Back to top"><img src="brand_assets/ais-logo.png" alt="" width="36" height="36" class="h-9 w-9" /><span class="font-medium tracking-[-0.02em] text-white">AI Automation Society</span></a>
+      <p class="font-mono text-[.68rem] uppercase tracking-[.18em] text-ais-mist/50">© 2026 AI Automation Society</p>
+      <ul class="flex gap-7 text-sm">
+        <li><a class="nav-link" href="#included">What you get</a></li>
+        <li><a class="nav-link" href="#membership">Membership</a></li>
+        <li><a class="nav-link" href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Skool links: paste your community URL here once ----------
+    const SKOOL_URL = 'https://www.skool.com/'; // e.g. https://www.skool.com/your-community
+    document.querySelectorAll('[data-skool]').forEach((a) => { a.href = SKOOL_URL; });
+
+    // ---------- Isometric helpers ----------
+    const NS = 'http://www.w3.org/2000/svg';
+    const C30 = Math.cos(Math.PI / 6), S30 = 0.5;
+    const el = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.append(n); return n; };
+    function projector(cx, cy, s) { return (x, y, z = 0) => [cx + (x - y) * C30 * s, cy + (x + y) * S30 * s - z * s]; }
+    const pts = (arr) => arr.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+    // A box: returns its three visible faces
+    function box(P, x, y, w, d, z, h) {
+      const t = [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)];
+      const r = [P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)];
+      const l = [P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)];
+      return { t, r, l };
+    }
+    // Text lying flat on the ground plane, running along the x or y axis
+    function isoText(parent, P, x, y, z, text, axis, attrs) {
+      const [X, Y] = P(x, y, z);
+      const m = axis === 'x' ? `matrix(${C30},${S30},${-C30},${S30},${X},${Y})` : `matrix(${C30},${-S30},${C30},${S30},${X},${Y})`;
+      const g = el('g', { transform: m }, parent);
+      el('text', Object.assign({ 'font-family': 'Roboto Mono, monospace', 'font-size': 13, 'letter-spacing': '1.5', fill: '#fff' }, attrs), g).textContent = text;
+      return g;
+    }
+    function isoTag(parent, P, x, y, z, text, axis, w) {
+      const g = el('g', {}, parent);
+      const [a, b, c, d] = axis === 'x'
+        ? [P(x, y - 11, z), P(x + w, y - 11, z), P(x + w, y + 11, z), P(x, y + 11, z)]
+        : [P(x - 11, y, z), P(x + 11, y, z), P(x + 11, y + w, z), P(x - 11, y + w, z)];
+      el('polygon', { points: pts([a, b, c, d]), fill: 'rgba(255,255,255,.08)', stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1 }, g);
+      isoText(g, P, axis === 'x' ? x + 10 : x - 5, axis === 'x' ? y + 5 : y + 10, z, text, axis, { 'font-size': 12 });
+    }
+
+    // ---------- Hero: the automation stack ----------
+    (function hero() {
+      const svg = document.getElementById('iso-hero');
+      const P = projector(450, 120, .8);
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="g-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd8fb"/><stop offset=".45" stop-color="#37bdf8"/><stop offset="1" stop-color="#3679ff"/></linearGradient>
+          <linearGradient id="g-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3679ff"/><stop offset="1" stop-color="#2450c8"/></linearGradient>
+          <linearGradient id="g-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c9cfb"/><stop offset="1" stop-color="#2f62de"/></linearGradient>
+          <linearGradient id="g-plane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37bdf8" stop-opacity=".18"/><stop offset="1" stop-color="#3679ff" stop-opacity=".04"/></linearGradient>
+          <filter id="f-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
+          <filter id="f-dot"><feGaussianBlur stdDeviation="2.5"/></filter>
+        </defs>`;
+      const g = el('g', {}, svg);
+      // ground grid
+      const ground = el('g', { stroke: 'rgba(255,255,255,.16)', 'stroke-width': 1, fill: 'none' }, g);
+      el('polygon', { points: pts([P(0, 0), P(560, 0), P(560, 560), P(0, 560)]) }, ground);
+      el('polygon', { points: pts([P(60, 60), P(500, 60), P(500, 500), P(60, 500)]), 'stroke-opacity': .6 }, ground);
+      [[0, 280, 560, 280], [280, 0, 280, 560]].forEach(([x1, y1, x2, y2]) => el('line', { x1: P(x1, y1)[0], y1: P(x1, y1)[1], x2: P(x2, y2)[0], y2: P(x2, y2)[1], 'stroke-dasharray': '3 6', 'stroke-opacity': .7 }, ground));
+      // glow under the slab
+      const glow = box(P, 130, 130, 300, 300, 0, 0).t;
+      el('polygon', { points: pts(glow), fill: '#37bdf8', opacity: .55, filter: 'url(#f-glow)' }, g);
+      // shadow plate + main slab
+      const sh = box(P, 150, 150, 300, 300, -6, 4);
+      el('polygon', { points: pts(sh.t), fill: '#1b3f9e', opacity: .55 }, g);
+      const s = box(P, 130, 130, 300, 300, 0, 34);
+      el('polygon', { points: pts(s.l), fill: 'url(#g-l)' }, g);
+      el('polygon', { points: pts(s.r), fill: 'url(#g-r)' }, g);
+      el('polygon', { points: pts(s.t), fill: 'url(#g-top)' }, g);
+      el('polygon', { points: pts(box(P, 175, 175, 210, 210, 34, 0).t), fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1 }, g);
+      isoText(g, P, 150, 420, 34, 'ACTION', 'x', { fill: 'rgba(7,18,28,.55)', 'font-size': 14 });
+      // corner dots on slab
+      [[130, 130], [430, 130], [430, 430], [130, 430]].forEach(([x, y]) => { const [X, Y] = P(x, y, 34); el('circle', { cx: X, cy: Y, r: 3, fill: '#fff' }, g); });
+      // middle plate: AI agent
+      const mid = el('g', { class: 'float-plane', style: 'animation-delay:-2s' }, g);
+      const m = box(P, 190, 190, 180, 180, 120, 8);
+      el('polygon', { points: pts(m.l), fill: 'rgba(54,121,255,.55)' }, mid);
+      el('polygon', { points: pts(m.r), fill: 'rgba(36,80,200,.7)' }, mid);
+      el('polygon', { points: pts(m.t), fill: 'url(#g-plane)', stroke: 'rgba(255,255,255,.7)', 'stroke-width': 1 }, mid);
+      isoText(mid, P, 205, 360, 128, 'AI AGENT', 'x', { 'font-size': 14 });
+      // dashed verticals from slab to top plane
+      const top = el('g', { class: 'float-plane' }, g);
+      [[170, 170], [390, 170], [390, 390], [170, 390]].forEach(([x, y]) => {
+        const [x1, y1] = P(x, y, 34), [x2, y2] = P(x, y, 250);
+        el('line', { x1, y1, x2, y2, stroke: 'rgba(255,255,255,.5)', 'stroke-dasharray': '4 5' }, top);
+      });
+      // top plane: trigger
+      const tp = box(P, 170, 170, 220, 220, 250, 0).t;
+      el('polygon', { points: pts(tp), fill: 'rgba(55,189,248,.06)', stroke: '#fff', 'stroke-width': 1.3 }, top);
+      isoText(top, P, 182, 160, 250, 'TRIGGER', 'x', { 'font-size': 15 });
+      isoText(top, P, 160, 185, 250, 'New email arrives', 'y', { 'font-size': 11, fill: 'rgba(255,255,255,.75)', 'letter-spacing': '.5' });
+      // wire squiggle across the top plane
+      let d = '';
+      for (let i = 0; i <= 40; i++) { const u = i / 40; const [X, Y] = P(190 + u * 180, 280 + Math.sin(u * 9) * 22, 250); d += (i ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1); }
+      el('path', { d, fill: 'none', stroke: 'rgba(255,255,255,.75)', 'stroke-width': 1.2 }, top);
+      [[170, 170], [390, 390]].forEach(([x, y]) => { const [X, Y] = P(x, y, 250); el('circle', { cx: X, cy: Y, r: 3, fill: '#fff' }, top); });
+      // tags on the ground
+      isoTag(g, P, 470, 70, 0, 'CRM', 'y', 70);
+      isoTag(g, P, 20, 520, 0, 'TIME SAVED', 'x', 120);
+      // glowing nodes on ground lines
+      [[280, 530], [530, 280]].forEach(([x, y]) => { const [X, Y] = P(x, y, 0); el('circle', { cx: X, cy: Y, r: 7, fill: '#fff', filter: 'url(#f-dot)' }, g); el('circle', { cx: X, cy: Y, r: 4, fill: '#fff' }, g); });
+    })();
+
+    // ---------- Line illustrations for "What you get" ----------
+    function lineBox(g, P, x, y, w, d, z, h, opts = {}) {
+      const b = box(P, x, y, w, d, z, h);
+      const attrs = { fill: opts.fill || '#f7f9fd', stroke: '#07121c', 'stroke-opacity': .55, 'stroke-width': .9, 'stroke-linejoin': 'round' };
+      el('polygon', Object.assign({ points: pts(b.l) }, attrs, { fill: opts.side || '#e7edf7' }), g);
+      el('polygon', Object.assign({ points: pts(b.r) }, attrs, { fill: opts.side2 || '#dbe4f2' }), g);
+      el('polygon', Object.assign({ points: pts(b.t) }, attrs), g);
+      return b;
+    }
+    function dotGrid(g, P, x, y, w, z, n, color = '#3679ff') {
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const [X, Y] = P(x + (i + .5) * w / n, y + (j + .5) * w / n, z); el('circle', { cx: X, cy: Y, r: .9, fill: color, opacity: .8 }, g); }
+    }
+    const drawers = {
+      stack(svg) {
+        const P = projector(120, 40, .62); const g = el('g', {}, svg);
+        for (let i = 0; i < 5; i++) lineBox(g, P, 20, 20, 130, 130, i * 22, 10);
+        const top = box(P, 20, 20, 130, 130, 4 * 22 + 10, 0).t;
+        const [cx, cy] = P(85, 85, 98); el('ellipse', { cx, cy, rx: 34, ry: 18, fill: '#3679ff', opacity: .14 }, g);
+        dotGrid(g, P, 62, 62, 46, 98, 6);
+        for (let i = 0; i < 5; i++) { const [X, Y] = P(150, 85 + 30, i * 22 + 5); el('line', { x1: X - 14, y1: Y - 3, x2: X + 2, y2: Y - 11, stroke: '#3679ff', 'stroke-width': 1.4, 'stroke-dasharray': '2 2' }, g); }
+      },
+      linked(svg) {
+        const P = projector(120, 30, .55); const g = el('g', {}, svg);
+        const a = lineBox(g, P, 0, 0, 70, 70, 120, 14);
+        const b = lineBox(g, P, 120, 30, 70, 70, 70, 14);
+        lineBox(g, P, 20, 120, 70, 70, 20, 14, { fill: '#e3ebf8' });
+        lineBox(g, P, 130, 160, 70, 70, 0, 14);
+        dotGrid(g, P, 15, 15, 40, 134, 5); dotGrid(g, P, 135, 45, 40, 84, 5);
+        const wire = [P(70, 35, 127), P(120, 65, 84), P(150, 100, 77), P(150, 140, 34), P(90, 155, 34), P(165, 195, 14)];
+        el('polyline', { points: pts(wire), fill: 'none', stroke: '#3679ff', 'stroke-width': 1.4 }, g);
+        wire.forEach(([X, Y], i) => (i === 0 || i === wire.length - 1) && el('circle', { cx: X, cy: Y, r: 2.5, fill: '#3679ff' }, g));
+      },
+      grid(svg) {
+        const P = projector(120, 22, .52); const g = el('g', {}, svg);
+        lineBox(g, P, 30, 30, 170, 170, 0, 60);
+        const [cx, cy] = P(115, 115, 60); el('ellipse', { cx, cy, rx: 30, ry: 16, fill: '#3679ff', opacity: .16 }, g);
+        el('circle', { cx, cy, r: 2.5, fill: '#3679ff' }, g);
+        const cells = [];
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2 === 0) cells.push([i, j]);
+        cells.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1]));
+        cells.forEach(([i, j]) => lineBox(g, P, 40 + i * 32, 40 + j * 32, 20, 20, 120 + (i === 2 && j === 2 ? 0 : 0), 12));
+      },
+      orbit(svg) {
+        const P = projector(120, 28, .55); const g = el('g', {}, svg);
+        const [ex, ey] = P(110, 110, 40);
+        el('ellipse', { cx: ex, cy: ey, rx: 112, ry: 50, fill: 'none', stroke: '#07121c', 'stroke-opacity': .3, 'stroke-width': .9 }, g);
+        [[ex - 112, ey], [ex + 112, ey]].forEach(([X, Y]) => el('circle', { cx: X, cy: Y, r: 3, fill: '#3679ff' }, g));
+        lineBox(g, P, 40, 40, 140, 140, 0, 50);
+        dotGrid(g, P, 80, 80, 60, 50, 6, '#07121c');
+        lineBox(g, P, 75, 75, 70, 70, 110, 14); dotGrid(g, P, 90, 90, 40, 124, 5);
+        lineBox(g, P, 75, 75, 70, 70, 190, 14); dotGrid(g, P, 90, 90, 40, 204, 5);
+        [[75, 145], [145, 75]].forEach(([x, y]) => { const [x1, y1] = P(x, y, 124), [x2, y2] = P(x, y, 190); el('line', { x1, y1, x2, y2, stroke: '#07121c', 'stroke-opacity': .35, 'stroke-dasharray': '2 3' }, g); });
+      },
+    };
+    document.querySelectorAll('svg[data-iso]').forEach((svg) => drawers[svg.dataset.iso](svg));
+
+    // ---------- Heatmap (deterministic pseudo-random) ----------
+    (function heatmap() {
+      const host = document.getElementById('heatmap'); let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const weeks = window.innerWidth < 640 ? 22 : 30;
+      host.style.gridTemplateColumns = `repeat(${weeks}, minmax(0, 1fr))`;
+      for (let w = 0; w < weeks; w++) for (let d = 0; d < 7; d++) {
+        const v = Math.min(1, rnd() * (0.4 + w / weeks)); const cell = document.createElement('span');
+        cell.className = 'aspect-square rounded-[2px]';
+        cell.style.background = v < .15 ? 'rgba(7,18,28,.06)' : `rgba(54,121,255,${(.18 + v * .82).toFixed(2)})`;
+        host.append(cell);
+      }
+    })();
+  </script>
+
+  <!-- ================= REACT ISLANDS =================
+       This page has no build step, so the two React components in components/ui/ are compiled in the browser:
+       the import map says where "react" lives, Babel turns TSX into plain JS, and each file is imported from a Blob URL.
+       Fine for practice; a real React project (Next.js + shadcn) compiles them ahead of time instead. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.3.1",
+        "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+        "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1"
+      }
+    }
+  </script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+  <!-- What goes on the page. Same shape as the demo.tsx files: import from "@/components/ui/..." and render. -->
+  <script type="text/x-tsx" id="islands">
+    import { createRoot } from "react-dom/client";
+    import { useEffect, useState } from "react";
+    import { PeakChart } from "@/components/ui/peak-chart";
+    import { CardDeal, type DealCard } from "@/components/ui/card-deal";
+
+    /* ---------- Hours saved: PeakChart sized to its column ---------- */
+    function HoursSaved({ host }: { host: HTMLElement }) {
+      const [w, setW] = useState(() => Math.round(host.clientWidth));
+      useEffect(() => {
+        const ro = new ResizeObserver(() => setW(Math.round(host.clientWidth)));
+        ro.observe(host);
+        return () => ro.disconnect();
+      }, [host]);
+      return (
+        <PeakChart
+          width={Math.max(240, Math.min(w, 360))}
+          title="Hours saved by automation"
+          value={212}
+          valueSuffix="h"
+          caption="Up on last month"
+          updatedText="Updated 2h ago"
+          accent="#3679ff"
+          font="Montserrat, ui-sans-serif, system-ui, sans-serif"
+        />
+      );
+    }
+
+    /* ---------- How it works: three steps dealt onto the grid ---------- */
+    const STEPS = [
+      { n: "Step 1", title: "Join and pick a track", line: "Introduce yourself, choose where to start and import your first templates." },
+      { n: "Step 2", title: "Build along with us", line: "Follow the live builds and courses, then build your own and get feedback." },
+      { n: "Step 3", title: "Put it to work", line: "Run your automations in your own business, or package them up for clients." },
+    ];
+
+    // Each face is coloured through --deal-*, so the copy that fills with blue in flight gets white type.
+    const CARDS: DealCard[] = STEPS.map((s, i) => ({
+      label: `${s.n}. ${s.title}: ${s.line}`,
+      content: (
+        <div style={{ height: "100%", width: "100%", containerType: "size", background: "var(--deal-bg,#fff)", color: "var(--deal-ink,#07121c)" }}>
+          <div style={{ display: "flex", height: "100%", flexDirection: "column", justifyContent: "space-between", padding: "7cqw" }}>
+            <span className="font-mono" style={{ display: "flex", alignItems: "center", gap: "2.4cqw", fontSize: "4.2cqw", color: "var(--deal-mute,#4f5d6e)" }}>
+              <span style={{ width: "2.4cqw", height: "2.4cqw", borderRadius: "999px", background: i === 2 ? "#ff9025" : "currentColor" }} />
+              {s.n}
+            </span>
+            <span>
+              <span style={{ display: "block", fontSize: "8.6cqw", lineHeight: 1.05, fontWeight: 500, letterSpacing: "-0.03em" }}>{s.title}</span>
+              <span style={{ display: "block", marginTop: "3.6cqw", maxWidth: "88%", fontSize: "4.6cqw", lineHeight: 1.45, color: "var(--deal-mute,#4f5d6e)" }}>{s.line}</span>
+            </span>
+          </div>
+        </div>
+      ),
+    }));
+
+    function HowItWorks() {
+      return (
+        <CardDeal cards={CARDS} columns={3} aspect={0.82} radius={22} length={2.5} curl={80} tint="#3679ff" tintInk="#ffffff">
+          {/* Night band; a brand-blue bloom rises from below as the cards land; the foot fades into the dark membership section. */}
+          <div className="absolute inset-0 bg-ais-ink" />
+          <div
+            className="absolute inset-x-[-20%] bottom-0 h-[110svh]"
+            style={{ opacity: "calc(0.08 + var(--form) * 0.92)", translate: "0 calc((1 - var(--form)) * 18svh)" }}
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(55%_62%_at_50%_100%,#5fc9fa_0%,#37bdf8_12%,#3679ff_34%,#1d4fd0_50%,#0b2a6e_68%,#0d2031_84%,transparent_96%)]" />
+          </div>
+          <div
+            className="absolute inset-x-0 bottom-0 h-[18svh] bg-[linear-gradient(180deg,rgba(7,18,28,0)_0%,rgba(7,18,28,.55)_55%,#07121c_100%)]"
+            style={{ opacity: "clamp(0, (var(--form) - 0.6) * 2.5, 1)" }}
+          />
+          {/* The section heading: lifts and fades as the first card comes up. */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 pb-[6svh] text-center">
+            <h2
+              className="t-h2 text-balance"
+              style={{
+                opacity: "clamp(0, 1 - (var(--p) - 0.01) * 11, 1)",
+                translate: "0 calc(clamp(0, var(--p) - 0.01, 0.1) * -60svh)",
+              }}
+            >
+              <span className="block">From your first workflow</span>
+              <span className="block text-white/60">to paying clients</span>
+            </h2>
+          </div>
+        </CardDeal>
+      );
+    }
+
+    const mount = (name: string, render: (host: HTMLElement) => JSX.Element) => {
+      document.querySelectorAll<HTMLElement>(`[data-island="${name}"]`).forEach((host) => {
+        host.replaceChildren(); // drop the static fallback
+        if (name === "card-deal") host.className = "";
+        // The placeholder only reserves space; the chart draws its own rounded card, so drop the fill and shadow the shape instead.
+        if (name === "peak-chart") {
+          host.className = "mx-auto w-full max-w-[360px]";
+          host.style.filter = "drop-shadow(0 26px 30px rgba(7,18,28,.28)) drop-shadow(0 10px 18px rgba(54,121,255,.3))";
+        }
+        createRoot(host).render(render(host));
+      });
+    };
+    mount("peak-chart", (host) => <HoursSaved host={host} />);
+    mount("card-deal", () => <HowItWorks />);
+  </script>
+
+  <script type="module">
+    // Compile TSX in the browser and import it from a Blob URL.
+    const compile = (src, name) => Babel.transform(src, {
+      filename: name,
+      presets: [['typescript', { isTSX: true, allExtensions: true }], ['react', { runtime: 'automatic' }]],
+    }).code;
+    try {
+      const files = ['peak-chart', 'card-deal'];
+      const urls = {};
+      for (const f of files) {
+        const src = await (await fetch(`components/ui/${f}.tsx`)).text();
+        urls[f] = URL.createObjectURL(new Blob([compile(src, `${f}.tsx`)], { type: 'text/javascript' }));
+      }
+      // Point "@/components/ui/x" (the shadcn alias) at the compiled files.
+      const islands = compile(document.getElementById('islands').textContent, 'islands.tsx')
+        .replace(/(["'])@\/components\/ui\/([\w-]+)\1/g, (m, q, f) => q + urls[f] + q);
+      await import(URL.createObjectURL(new Blob([islands], { type: 'text/javascript' })));
+    } catch (err) {
+      console.warn('React islands did not load, so the static versions stay on the page.', err);
+    }
+  </script>
+</body>
+</html>
